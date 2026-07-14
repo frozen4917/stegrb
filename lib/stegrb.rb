@@ -1,0 +1,9 @@
+# frozen_string_literal: true
+
+require_relative "stegrb/crypto"
+require_relative "stegrb/version"
+
+module Stegrb
+  class Error < StandardError; end
+  # Your code goes here...
+end
