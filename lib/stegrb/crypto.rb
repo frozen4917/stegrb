@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 require "securerandom"
+require "openssl"
 
 module Stegrb
-
   # Handles cryptographic primitives: key geb, encrypt, key derivation, etc.
   module Crypto
     SECRET_KEY_BYTES = 32
     RANDOM_BYTES = 16
+    PBKDF2_ITERATIONS = 600_000
 
     module_function
 
@@ -20,5 +21,24 @@ module Stegrb
     def generate_random_bytes
       SecureRandom.random_bytes(RANDOM_BYTES)
     end
-  end 
+
+    # Derives a 32-byte Password lock from password (-p) or empty string and salt
+    def derive_password_lock(password, salt)
+      OpenSSL::PKCS5.pbkdf2_hmac(password, salt, PBKDF2_ITERATIONS, SECRET_KEY_BYTES, OpenSSL::Digest.new("SHA256"))
+    end
+
+    # Wraps (encrypts) the Secret Key by XORing it with password lock
+    def wrap_secret_key(secret_key, password_lock)
+      xor_bytes(secret_key, password_lock)
+    end
+
+    # Unwraps (decrypts) the Secret Key.
+    def unwrap_secret_key(wrapped_key, password_lock)
+      xor_bytes(wrapped_key, password_lock)
+    end
+
+    def xor_bytes(a, b)
+      a.bytes.zip(b.bytes).map { |x, y| x ^ y }.pack("C*")
+    end
+  end
 end
