@@ -40,5 +40,23 @@ module Stegrb
     def xor_bytes(a, b)
       a.bytes.zip(b.bytes).map { |x, y| x ^ y }.pack("C*")
     end
+
+    # Encrypts the payload buffer using AES-256-CTR with Secret Key and IV.
+    def encrypt_payload(payload, secret_key, iv)
+      cipher = OpenSSL::Cipher.new("aes-256-ctr")
+      cipher.encrypt
+      cipher.key = secret_key
+      cipher.iv = iv
+      cipher.update(payload) + cipher.final
+    end
+
+    # Decrypts the ciphertext buffer.
+    def decrypt_payload(ciphertext, secret_key, iv)
+      cipher = OpenSSL::Cipher.new("aes-256-ctr")
+      cipher.decrypt
+      cipher.key = secret_key
+      cipher.iv = iv
+      cipher.update(ciphertext) + cipher.final
+    end
   end
 end

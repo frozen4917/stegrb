@@ -68,4 +68,39 @@ RSpec.describe Stegrb::Crypto do
       expect(wrapped).not_to eq(secret_key)
     end
   end
+
+  describe ".encrypt_payload and .decrypt_payload" do
+    it "recovers the original payload after encrypt then decrypt" do
+      secret_key = described_class.generate_secret_key
+      iv = described_class.generate_random_bytes
+      payload = "parrots are gonna rule the world!"
+
+      ciphertext = described_class.encrypt_payload(payload, secret_key, iv)
+      decrypted = described_class.decrypt_payload(ciphertext, secret_key, iv)
+
+      expect(decrypted).to eq(payload)
+    end
+
+    it "produces different ciphertext than the original payload" do
+      secret_key = described_class.generate_secret_key
+      iv = described_class.generate_random_bytes
+      payload = "parrots are gonna rule the world!"
+
+      ciphertext = described_class.encrypt_payload(payload, secret_key, iv)
+
+      expect(ciphertext).not_to eq(payload)
+    end
+
+    it "produces garbage, not an error, when decrypted with the wrong key" do
+      secret_key = described_class.generate_secret_key
+      wrong_key = described_class.generate_secret_key
+      iv = described_class.generate_random_bytes
+      payload = "there once was a ship"
+
+      ciphertext = described_class.encrypt_payload(payload, secret_key, iv)
+      garbage = described_class.decrypt_payload(ciphertext, wrong_key, iv)
+
+      expect(garbage).not_to eq(payload)
+    end
+  end
 end
