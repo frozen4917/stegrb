@@ -3,6 +3,7 @@ PATH
   specs:
     stegrb (0.1.0)
       chunky_png (~> 1.4)
+      fiddle
       thor (~> 1.5)
 
 GEM
@@ -12,6 +13,7 @@ GEM
     chunky_png (1.4.0)
     diff-lcs (1.6.2)
     erb (6.0.4)
+    fiddle (1.1.8)
     io-console (0.8.2)
     irb (1.18.0)
       pp (>= 0.6.0)
@@ -94,6 +96,7 @@ CHECKSUMS
   chunky_png (1.4.0) sha256=89d5b31b55c0cf4da3cf89a2b4ebc3178d8abe8cbaf116a1dba95668502fdcfe
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962
   erb (6.0.4) sha256=38e3803694be357fe2bfe312487c74beaf9fb4e5beb3e22498952fe1645b95d9
+  fiddle (1.1.8) sha256=7fa8ee3627271497f3add5503acdbc3f40b32f610fc1cf49634f083ef3f32eee
   io-console (0.8.2) sha256=d6e3ae7a7cc7574f4b8893b4fca2162e57a825b223a177b7afa236c5ef9814cc
   irb (1.18.0) sha256=de9454a0703a54704b9811a5ef31a60c86949fbf4013fcf244fabc7c775248e3
   json (2.21.1) sha256=13a43df75d95641443f5702dff350f237164a9d811ff0f2c2800d4d980220583

@@ -29,6 +29,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   spec.add_dependency "chunky_png", "~> 1.4"
+  spec.add_dependency "fiddle"
   spec.add_dependency "thor", "~> 1.5"
 
   # For more information and examples about making a new gem, check out our
