@@ -62,4 +62,40 @@ RSpec.describe Stegrb::Chunk do
       expect { described_class.lsb_method_for("ab-1") }.to raise_error(ArgumentError)
     end
   end
+
+  describe ".find_custom_chunk and .custom_chunk_name?" do
+    it "finds a custom chunk built by .build, ignoring standard PNG chunks" do
+      chunk = described_class.build("a" * 16, "b" * 16, "ciphertext", :standard)
+
+      signature = "\x89PNG\r\n\x1A\n".b
+      fake_ihdr = [13].pack("N") + "IHDR" + ("x" * 13) + [0].pack("N")
+      fake_iend = [0].pack("N") + "IEND" + [0].pack("N")
+
+      png_bytes = signature + fake_ihdr + chunk + fake_iend
+
+      found = described_class.find_custom_chunk(png_bytes)
+
+      expect(found[:chunk_name]).to eq(chunk.byteslice(4, 4))
+      expect(found[:data]).to eq(chunk.byteslice(8, chunk.bytesize - 12))
+    end
+
+    it "returns nil when no custom chunk is present" do
+      signature = "\x89PNG\r\n\x1A\n".b
+      fake_ihdr = [13].pack("N") + "IHDR" + ("x" * 13) + [0].pack("N")
+      fake_iend = [0].pack("N") + "IEND" + [0].pack("N")
+
+      png_bytes = signature + fake_ihdr + fake_iend
+
+      expect(described_class.find_custom_chunk(png_bytes)).to be_nil
+    end
+
+    it "identifies ancillary, private-use chunk names as custom" do
+      expect(described_class.custom_chunk_name?("abXy")).to be(true)
+    end
+
+    it "does not identify standard public chunk names as custom" do
+      expect(described_class.custom_chunk_name?("tEXt")).to be(false)
+      expect(described_class.custom_chunk_name?("gAMA")).to be(false)
+    end
+  end
 end

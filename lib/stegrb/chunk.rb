@@ -9,6 +9,7 @@ module Stegrb
   module Chunk
     IV_BYTES = 16
     SALT_BYTES = 16
+    PNG_SIGNATURE_BYTES = 8
 
     LSB_METHOD_RANGES = {
       ("a".."f") => :standard,
@@ -40,6 +41,25 @@ module Stegrb
       }
     end
 
+    # Walks a PNG's raw bytes for our custom chunk. Returns { chunk_name:, data: } or nil
+    def find_custom_chunk(png_bytes)
+      offset = PNG_SIGNATURE_BYTES
+
+      while offset < png_bytes.bytesize
+        length = png_bytes.byteslice(offset, 4).unpack1("N")
+        chunk_name = png_bytes.byteslice(offset + 4, 4)
+
+        if custom_chunk_name?(chunk_name)
+          data = png_bytes.byteslice(offset + 8, length)
+          return { chunk_name: chunk_name, data: data }
+        end
+
+        offset += 4 + 4 + length + 4 # LEN, name, data, CRC
+      end
+
+      nil
+    end
+
     def generate_chunk_name(lsb_method)
       first_two = Array.new(2) { ("a".."z").to_a.sample }.join
       third = ("A".."Z").to_a.sample
@@ -61,6 +81,13 @@ module Stegrb
       raise ArgumentError, "unrecognized chunk type letter: #{fourth_letter}" unless method
 
       method
+    end
+
+    def custom_chunk_name?(chunk_name)
+      first_letter_lowercase = chunk_name[0] == chunk_name[0].downcase && chunk_name[0] =~ /[a-z]/
+      second_letter_lowercase = chunk_name[1] == chunk_name[1].downcase && chunk_name[1] =~ /[a-z]/
+
+      !!(first_letter_lowercase && second_letter_lowercase)
     end
   end
 end
