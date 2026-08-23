@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "stegrb/chunk"
+require_relative "stegrb/cli"
 require_relative "stegrb/crypto"
 require_relative "stegrb/decoder"
 require_relative "stegrb/encoder"
