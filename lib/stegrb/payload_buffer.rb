@@ -12,15 +12,15 @@ module Stegrb
     # extension: nil means payload is a raw text message
     def pack(payload, extension: nil)
       if extension.nil?
-        [TEXT_MARKER].pack("C") + payload
+        [TEXT_MARKER].pack('C') + payload
       else
-        clean_extension = extension.sub(/\A\./, "")
+        clean_extension = extension.sub(/\A\./, '')
 
         if clean_extension.bytesize > MAX_EXTENSION_LENGTH
-          raise ArgumentError, "file eextension too long (max #{MAX_EXTENSION_LENGTH} characters): #{clean_extension}"
+          raise ArgumentError, "file extension too long (max #{MAX_EXTENSION_LENGTH} characters): #{clean_extension}"
         end
 
-        [clean_extension.bytesize].pack("C") + clean_extension + payload
+        [clean_extension.bytesize].pack('C') + clean_extension + payload
       end
     end
 
@@ -39,7 +39,7 @@ module Stegrb
     end
 
     def sanitize_extension(extension)
-      extension.gsub(/[^a-zA-Z0-9]/, "x")
+      extension.gsub(/[^a-zA-Z0-9]/, 'x')
     end
   end
 end

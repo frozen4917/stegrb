@@ -1,18 +1,19 @@
 # frozen_string_literal: true
 
 module Stegrb
-  # Orchestrates the full decoding pipline. This includes locating chunk, extracting key, unwrap, decrypt, and reconstruction.
+  # Orchestrates the full decoding pipeline. This includes locating chunk,
+  # extracting key, unwrap, decrypt, and reconstruction.
   module Decoder
     module_function
 
     # Decodes the hidden payload from a PNG
     # Returns { text: "..." } or { extension: "...", payload: "..." }
-    def decode(image_path, password: "")
+    def decode(image_path, password: '')
       png_bytes = File.binread(image_path)
       image = ChunkyPNG::Image.from_file(image_path)
 
       found = Chunk.find_custom_chunk(png_bytes)
-      raise ArgumentError, "no hidden data found in this image" if found.nil?
+      raise ArgumentError, 'no hidden data found in this image' if found.nil?
 
       chunk_info = Chunk.parse(found[:chunk_name], found[:data])
 

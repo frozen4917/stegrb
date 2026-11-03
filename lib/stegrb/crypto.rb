@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "securerandom"
-require "openssl"
+require 'securerandom'
+require 'openssl'
 
 module Stegrb
   # Handles cryptographic primitives: key geb, encrypt, key derivation, etc.
@@ -24,7 +24,7 @@ module Stegrb
 
     # Derives a 32-byte Password lock from password (-p) or empty string and salt
     def derive_password_lock(password, salt)
-      OpenSSL::PKCS5.pbkdf2_hmac(password, salt, PBKDF2_ITERATIONS, SECRET_KEY_BYTES, OpenSSL::Digest.new("SHA256"))
+      OpenSSL::PKCS5.pbkdf2_hmac(password, salt, PBKDF2_ITERATIONS, SECRET_KEY_BYTES, OpenSSL::Digest.new('SHA256'))
     end
 
     # Wraps (encrypts) the Secret Key by XORing it with password lock
@@ -37,13 +37,13 @@ module Stegrb
       xor_bytes(wrapped_key, password_lock)
     end
 
-    def xor_bytes(a, b)
-      a.bytes.zip(b.bytes).map { |x, y| x ^ y }.pack("C*")
+    def xor_bytes(left, right)
+      left.bytes.zip(right.bytes).map { |x, y| x ^ y }.pack('C*')
     end
 
     # Encrypts the payload buffer using AES-256-CTR with Secret Key and IV.
     def encrypt_payload(payload, secret_key, iv)
-      cipher = OpenSSL::Cipher.new("aes-256-ctr")
+      cipher = OpenSSL::Cipher.new('aes-256-ctr')
       cipher.encrypt
       cipher.key = secret_key
       cipher.iv = iv
@@ -52,7 +52,7 @@ module Stegrb
 
     # Decrypts the ciphertext buffer.
     def decrypt_payload(ciphertext, secret_key, iv)
-      cipher = OpenSSL::Cipher.new("aes-256-ctr")
+      cipher = OpenSSL::Cipher.new('aes-256-ctr')
       cipher.decrypt
       cipher.key = secret_key
       cipher.iv = iv

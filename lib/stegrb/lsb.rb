@@ -42,7 +42,7 @@ module Stegrb
     def bits_to_bytes(bits)
       bits.each_slice(8).map do |byte_bits|
         byte_bits.reduce(0) { |acc, bit| (acc << 1) | bit }
-      end.pack("C*")
+      end.pack('C*')
     end
 
     # Returns the sequence of pixel indicess to use for a given method and bit count.

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "zlib"
-require "securerandom"
+require 'zlib'
+require 'securerandom'
 
 module Stegrb
   # Builds and parses the custom PNG chunk carrying IV, Salt, and Ciphertext
@@ -12,10 +12,10 @@ module Stegrb
     PNG_SIGNATURE_BYTES = 8
 
     LSB_METHOD_RANGES = {
-      ("a".."f") => :standard,
-      ("g".."m") => :inverted,
-      ("n".."s") => :odd_byte,
-      ("t".."z") => :even_byte
+      ('a'..'f') => :standard,
+      ('g'..'m') => :inverted,
+      ('n'..'s') => :odd_byte,
+      ('t'..'z') => :even_byte
     }.freeze
 
     module_function
@@ -25,8 +25,8 @@ module Stegrb
       chunk_name = generate_chunk_name(lsb_method)
       data = iv + salt + ciphertext
 
-      length = [data.bytesize].pack("N")
-      crc = [Zlib.crc32(chunk_name + data)].pack("N")
+      length = [data.bytesize].pack('N')
+      crc = [Zlib.crc32(chunk_name + data)].pack('N')
 
       length + chunk_name + data + crc
     end
@@ -46,7 +46,7 @@ module Stegrb
       offset = PNG_SIGNATURE_BYTES
 
       while offset < png_bytes.bytesize
-        length = png_bytes.byteslice(offset, 4).unpack1("N")
+        length = png_bytes.byteslice(offset, 4).unpack1('N')
         chunk_name = png_bytes.byteslice(offset + 4, 4)
 
         if custom_chunk_name?(chunk_name)
@@ -61,8 +61,8 @@ module Stegrb
     end
 
     def generate_chunk_name(lsb_method)
-      first_two = Array.new(2) { ("a".."z").to_a.sample }.join
-      third = ("A".."Z").to_a.sample
+      first_two = Array.new(2) { ('a'..'z').to_a.sample }.join
+      third = ('A'..'Z').to_a.sample
       fourth = letter_for_method(lsb_method)
 
       first_two + third + fourth
