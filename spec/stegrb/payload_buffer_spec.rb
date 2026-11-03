@@ -47,4 +47,16 @@ RSpec.describe Stegrb::PayloadBuffer do
       expect(result[:extension]).to eq("jpxg")
     end
   end
+
+  describe ".pack with an overlong extension" do
+    it "raises when the extension is longer than 10 characters" do
+      expect { described_class.pack("data", extension: "a" * 11) }
+        .to raise_error(ArgumentError, /too long/)
+    end
+
+    it "accepts an extension of exactly 10 characters" do
+      expect { described_class.pack("data", extension: "a" * 10) }
+        .not_to raise_error
+    end
+  end
 end

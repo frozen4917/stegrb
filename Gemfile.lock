@@ -3,7 +3,6 @@ PATH
   specs:
     stegrb (0.1.0)
       chunky_png (~> 1.4)
-      fiddle
       thor (~> 1.5)
 
 GEM
@@ -85,6 +84,7 @@ PLATFORMS
   x64-mingw-ucrt
 
 DEPENDENCIES
+  fiddle
   irb
   rake (~> 13.0)
   rspec (~> 3.0)

@@ -15,6 +15,11 @@ module Stegrb
         [TEXT_MARKER].pack("C") + payload
       else
         clean_extension = extension.sub(/\A\./, "")
+
+        if clean_extension.bytesize > MAX_EXTENSION_LENGTH
+          raise ArgumentError, "file eextension too long (max #{MAX_EXTENSION_LENGTH} characters): #{clean_extension}"
+        end
+
         [clean_extension.bytesize].pack("C") + clean_extension + payload
       end
     end
