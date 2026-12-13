@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1028" width="960" height="1028" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<style>
+  /* ===== EDIT STYLES HERE ===== */
+  .bg{fill:#fff}
+  .bx{fill:#fff;stroke:#2b2b2b;stroke-width:1.2}
+  .chip{stroke:#444;stroke-width:1}
+  .pl{fill:#ececec}
+  .in{fill:#fff;stroke-dasharray:4 3}
+  .out{fill:#f4f4f4;stroke-width:2}
+  .key{fill:#dcd5ea}
+  .iv{fill:#cfe3dc}
+  .salt{fill:#eadfbd}
+  .ct{fill:#ebd0cb}
+  .hl{fill:#d3deec}
+  .cell{fill:#fff;stroke:#999;stroke-width:.8}
+  .chg{fill:#dcd5ea}
+  .arrow{stroke:#2b2b2b;stroke-width:1.5;fill:none;marker-end:url(#ah)}
+  .title{font-size:20px;font-weight:700;fill:#111}
+  .h{font-size:14px;font-weight:700;fill:#111}
+  .t{font-size:13px;fill:#222}
+  .lab{font-size:12px;fill:#555}
+  .sm{font-size:11px;fill:#555}
+  .m{font-size:12.5px;font-family:"Courier New",Courier,monospace;fill:#111}
+  .c{text-anchor:middle}
+  .lane{font-size:12px;font-style:italic;fill:#777}
+</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2b2b2b"/></marker></defs>
+<rect class="bg" width="960" height="1028"/>
+<text class="title" x="30" y="34">Encode</text>
+<text class="m" x="110" y="33">stegrb encode -i photo.png -f report.pdf -p frozen</text>
+<rect class="bx" x="30" y="60" width="900" height="84" rx="2"/><text class="h" x="48" y="82">1. Generate three random values</text>
+<rect class="chip key" x="48" y="92" width="276" height="44" rx="2"/><text class="m c" x="186.0" y="111.36">secret_key</text><text class="sm c" x="186.0" y="127.2">32 bytes, the AES-256 key</text>
+<rect class="chip iv" x="342" y="92" width="276" height="44" rx="2"/><text class="m c" x="480.0" y="111.36">iv</text><text class="sm c" x="480.0" y="127.2">16 bytes, start value for AES-CTR</text>
+<rect class="chip salt" x="636" y="92" width="276" height="44" rx="2"/><text class="m c" x="774.0" y="111.36">salt</text><text class="sm c" x="774.0" y="127.2">16 bytes, salt for PBKDF2</text>
+<text class="lane" x="30" y="170">Key path</text>
+<text class="lane" x="500" y="170">Payload path</text>
+<path class="arrow" d="M245 144L245 178"/>
+<path class="arrow" d="M715 144L715 178"/>
+<rect class="bx" x="30" y="182" width="430" height="104" rx="2"/><text class="h" x="48" y="204">2a. Turn the password into a lock</text>
+<text class="m" x="48" y="226">PBKDF2-HMAC-SHA256, 600,000 iterations</text>
+<rect class="chip in" x="48" y="238" width="150" height="30" rx="2"/><text class="m c" x="123.0" y="257.5">password "frozen"</text>
+<text class="t" x="205" y="257">+</text>
+<rect class="chip salt" x="222" y="238" width="60" height="30" rx="2"/><text class="m c" x="252.0" y="257.5">salt</text>
+<text class="t" x="291" y="257">=</text>
+<rect class="chip pl" x="306" y="238" width="138" height="30" rx="2"/><text class="m c" x="375.0" y="257.5">password_lock</text>
+<path class="arrow" d="M245 286L245 316"/>
+<rect class="bx" x="30" y="320" width="430" height="112" rx="2"/><text class="h" x="48" y="342">3a. Wrap the secret key</text>
+<rect class="chip key" x="48" y="352" width="100" height="30" rx="2"/><text class="m c" x="98.0" y="371.5">secret_key</text>
+<text class="t" x="157" y="372">XOR</text>
+<rect class="chip pl" x="190" y="352" width="116" height="30" rx="2"/><text class="m c" x="248.0" y="371.5">password_lock</text>
+<text class="t" x="315" y="372">=</text>
+<rect class="chip key" x="332" y="352" width="112" height="30" rx="2"/><text class="m c" x="388.0" y="371.5">wrapped_key</text>
+<text class="t" x="48" y="404">Only wrapped_key is stored in the image.</text>
+<text class="t" x="48" y="420">secret_key and password_lock are not.</text>
+<path class="arrow" d="M245 432L245 462"/>
+<rect class="bx" x="30" y="466" width="430" height="334" rx="2"/><text class="h" x="48" y="488">4a. Hide wrapped_key in the pixels of photo.png</text>
+<text class="t" x="48" y="510">wrapped_key is 32 bytes = 256 bits. Each bit goes into one</text>
+<text class="t" x="48" y="526">pixel, by replacing the lowest bit of that pixel's blue value.</text>
+<text class="lab" x="46" y="555">pixel</text>
+<rect class="cell" x="134" y="540" width="38" height="22" rx="2"/><text class="m c" x="153.0" y="555">0</text>
+<rect class="cell" x="172" y="540" width="38" height="22" rx="2"/><text class="m c" x="191.0" y="555">1</text>
+<rect class="cell" x="210" y="540" width="38" height="22" rx="2"/><text class="m c" x="229.0" y="555">2</text>
+<rect class="cell" x="248" y="540" width="38" height="22" rx="2"/><text class="m c" x="267.0" y="555">3</text>
+<rect class="cell" x="286" y="540" width="38" height="22" rx="2"/><text class="m c" x="305.0" y="555">4</text>
+<rect class="cell" x="324" y="540" width="38" height="22" rx="2"/><text class="m c" x="343.0" y="555">5</text>
+<rect class="cell" x="362" y="540" width="38" height="22" rx="2"/><text class="m c" x="381.0" y="555">6</text>
+<rect class="cell" x="400" y="540" width="38" height="22" rx="2"/><text class="m c" x="419.0" y="555">7</text>
+<text class="lab" x="46" y="577">blue before</text>
+<rect class="cell" x="134" y="562" width="38" height="22" rx="2"/><text class="m c" x="153.0" y="577">182</text>
+<rect class="cell" x="172" y="562" width="38" height="22" rx="2"/><text class="m c" x="191.0" y="577">91</text>
+<rect class="cell" x="210" y="562" width="38" height="22" rx="2"/><text class="m c" x="229.0" y="577">240</text>
+<rect class="cell" x="248" y="562" width="38" height="22" rx="2"/><text class="m c" x="267.0" y="577">33</text>
+<rect class="cell" x="286" y="562" width="38" height="22" rx="2"/><text class="m c" x="305.0" y="577">118</text>
+<rect class="cell" x="324" y="562" width="38" height="22" rx="2"/><text class="m c" x="343.0" y="577">77</text>
+<rect class="cell" x="362" y="562" width="38" height="22" rx="2"/><text class="m c" x="381.0" y="577">150</text>
+<rect class="cell" x="400" y="562" width="38" height="22" rx="2"/><text class="m c" x="419.0" y="577">8</text>
+<text class="lab" x="46" y="599">bit to hide</text>
+<rect class="cell" x="134" y="584" width="38" height="22" rx="2"/><text class="m c" x="153.0" y="599">1</text>
+<rect class="cell" x="172" y="584" width="38" height="22" rx="2"/><text class="m c" x="191.0" y="599">0</text>
+<rect class="cell" x="210" y="584" width="38" height="22" rx="2"/><text class="m c" x="229.0" y="599">1</text>
+<rect class="cell" x="248" y="584" width="38" height="22" rx="2"/><text class="m c" x="267.0" y="599">0</text>
+<rect class="cell" x="286" y="584" width="38" height="22" rx="2"/><text class="m c" x="305.0" y="599">0</text>
+<rect class="cell" x="324" y="584" width="38" height="22" rx="2"/><text class="m c" x="343.0" y="599">1</text>
+<rect class="cell" x="362" y="584" width="38" height="22" rx="2"/><text class="m c" x="381.0" y="599">1</text>
+<rect class="cell" x="400" y="584" width="38" height="22" rx="2"/><text class="m c" x="419.0" y="599">1</text>
+<text class="lab" x="46" y="621">blue after</text>
+<rect class="cell chg" x="134" y="606" width="38" height="22" rx="2"/><text class="m c" x="153.0" y="621">183</text>
+<rect class="cell chg" x="172" y="606" width="38" height="22" rx="2"/><text class="m c" x="191.0" y="621">90</text>
+<rect class="cell chg" x="210" y="606" width="38" height="22" rx="2"/><text class="m c" x="229.0" y="621">241</text>
+<rect class="cell chg" x="248" y="606" width="38" height="22" rx="2"/><text class="m c" x="267.0" y="621">32</text>
+<rect class="cell chg" x="286" y="606" width="38" height="22" rx="2"/><text class="m c" x="305.0" y="621">118</text>
+<rect class="cell chg" x="324" y="606" width="38" height="22" rx="2"/><text class="m c" x="343.0" y="621">77</text>
+<rect class="cell chg" x="362" y="606" width="38" height="22" rx="2"/><text class="m c" x="381.0" y="621">151</text>
+<rect class="cell chg" x="400" y="606" width="38" height="22" rx="2"/><text class="m c" x="419.0" y="621">9</text>
+<text class="t" x="48" y="648">Example: the first byte of wrapped_key is A7 = 10100111.</text>
+<text class="t" x="48" y="670">Pixel i is at x = i mod width, y = i div width,</text>
+<text class="t" x="48" y="686">counting row by row from the top left corner.</text>
+<text class="t" x="48" y="708">The method is picked at random and stored in the chunk name:</text>
+<text class="t" x="60" y="726">standard: bit as is, pixels 0 to 255</text>
+<text class="t" x="60" y="742">inverted: bit flipped, pixels 0 to 255</text>
+<text class="t" x="60" y="758">odd_byte: bit as is, pixels 1, 3, 5, ... 511</text>
+<text class="t" x="60" y="774">even_byte: bit as is, pixels 0, 2, 4, ... 510</text>
+<text class="sm" x="48" y="792">(odd_byte and even_byte need at least 512 pixels)</text>
+<rect class="bx" x="500" y="182" width="430" height="136" rx="2"/><text class="h" x="518" y="204">2b. Frame the payload</text>
+<rect class="chip pl" x="516" y="214" width="72" height="50" rx="2"/><text class="m c" x="552.0" y="236.0">03</text><text class="sm c" x="552.0" y="254.0">ext length</text>
+<rect class="chip pl" x="592" y="214" width="80" height="50" rx="2"/><text class="m c" x="632.0" y="236.0">pdf</text><text class="sm c" x="632.0" y="254.0">extension</text>
+<rect class="chip in" x="676" y="214" width="240" height="50" rx="2"/><text class="m c" x="796.0" y="236.0">%PDF-1.7 ...</text><text class="sm c" x="796.0" y="254.0">file bytes of report.pdf</text>
+<text class="t" x="518" y="290">The extension is stored so decode can name the output file.</text>
+<text class="t" x="518" y="306">A text message uses FF as first byte and has no extension.</text>
+<path class="arrow" d="M715 318L715 344"/>
+<rect class="bx" x="500" y="348" width="430" height="180" rx="2"/><text class="h" x="518" y="370">3b. Encrypt the framed payload</text>
+<text class="lab" x="518" y="398">input</text><rect class="chip pl" x="610" y="382" width="306" height="24" rx="2"/><text class="m c" x="763.0" y="398.5">framed payload: 03 | pdf | file bytes</text>
+<text class="lab" x="518" y="426">algorithm</text><text class="m" x="610" y="426">AES-256-CTR</text>
+<text class="lab" x="518" y="454">key</text><rect class="chip key" x="610" y="438" width="150" height="24" rx="2"/><text class="m c" x="685.0" y="454.5">secret_key</text>
+<text class="lab" x="518" y="482">iv</text><rect class="chip iv" x="610" y="466" width="150" height="24" rx="2"/><text class="m c" x="685.0" y="482.5">iv</text>
+<text class="lab" x="518" y="510">output</text><rect class="chip ct" x="610" y="494" width="306" height="24" rx="2"/><text class="m c" x="763.0" y="510.5">ciphertext, same length as input</text>
+<path class="arrow" d="M715 528L715 554"/>
+<rect class="bx" x="500" y="558" width="430" height="242" rx="2"/><text class="h" x="518" y="580">4b. Build the custom PNG chunk</text>
+<rect class="chip pl" x="516" y="590" width="48" height="46" rx="2"/><text class="m c" x="540.0" y="610.24">len</text><text class="sm c" x="540.0" y="626.8">4 B</text>
+<rect class="chip pl" x="568" y="590" width="56" height="46" rx="2"/><text class="m c" x="596.0" y="610.24">name</text><text class="sm c" x="596.0" y="626.8">4 B</text>
+<rect class="chip iv" x="628" y="590" width="60" height="46" rx="2"/><text class="m c" x="658.0" y="610.24">iv</text><text class="sm c" x="658.0" y="626.8">16 B</text>
+<rect class="chip salt" x="692" y="590" width="64" height="46" rx="2"/><text class="m c" x="724.0" y="610.24">salt</text><text class="sm c" x="724.0" y="626.8">16 B</text>
+<rect class="chip ct" x="760" y="590" width="100" height="46" rx="2"/><text class="m c" x="810.0" y="610.24">ciphertext</text><text class="sm c" x="810.0" y="626.8">N B</text>
+<rect class="chip pl" x="864" y="590" width="52" height="46" rx="2"/><text class="m c" x="890.0" y="610.24">crc</text><text class="sm c" x="890.0" y="626.8">4 B</text>
+<text class="t" x="518" y="660">data = iv + salt + ciphertext</text>
+<text class="t" x="518" y="676">crc is the CRC32 of name and data.</text>
+<text class="t" x="518" y="698">name: 2 lowercase, 1 uppercase, 1 method letter</text>
+<text class="t" x="518" y="716">The method letter tells decode how the key was hidden:</text>
+<text class="t" x="530" y="736">a to f: standard</text>
+<text class="t" x="730" y="736">g to m: inverted</text>
+<text class="t" x="530" y="754">n to s: odd_byte</text>
+<text class="t" x="730" y="754">t to z: even_byte</text>
+<text class="t" x="518" y="780">Example name: qmWc. c is in a to f, so standard.</text>
+<path class="arrow" d="M245 800L245 840"/>
+<path class="arrow" d="M715 800L715 840"/>
+<rect class="bx" x="30" y="844" width="900" height="164" rx="2"/><text class="h" x="48" y="866">5. Insert the chunk and write the new file</text>
+<text class="t" x="48" y="888">The chunk goes between IHDR and the first IDAT. photo.png itself is not changed.</text>
+<rect class="chip pl" x="60" y="904" width="150" height="44" rx="2"/><text class="m c" x="135.0" y="923.36">PNG signature</text><text class="sm c" x="135.0" y="939.2">8 bytes</text>
+<rect class="chip pl" x="214" y="904" width="90" height="44" rx="2"/><text class="m c" x="259.0" y="923.36">IHDR</text><text class="sm c" x="259.0" y="939.2">image header</text>
+<rect class="chip hl" x="308" y="904" width="190" height="44" rx="2"/><text class="m c" x="403.0" y="923.36">custom chunk</text><text class="sm c" x="403.0" y="939.2">from step 4b</text>
+<rect class="chip pl" x="502" y="904" width="240" height="44" rx="2"/><text class="m c" x="622.0" y="923.36">IDAT</text><text class="sm c" x="622.0" y="939.2">pixels, key hidden here</text>
+<rect class="chip pl" x="746" y="904" width="130" height="44" rx="2"/><text class="m c" x="811.0" y="923.36">IEND</text><text class="sm c" x="811.0" y="939.2">end marker</text>
+<rect class="chip out" x="60" y="964" width="300" height="30" rx="2"/><text class="m c" x="210.0" y="983.5">photo_20261205143000.png</text>
+<text class="t" x="376" y="984">original name + timestamp, saved next to the input image</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiMTM1ZjZkNC02N2M4LTRlNDQtOWFmOC00MzAxNzVjMDQzZWMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaIygPxqUsJqIQXnvO269DTcAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmNjAyNWIwMC1mY2M0LTRlZDctOGVjMy03YzY1MDE4MmIzOTZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoylK274dAqGN8kYosk67PBgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg1qnJ49rpskwNoap+vpkjyyXy3bXqYNHNv/BhAaPcUAukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaDV6Ay0V7WE+NzBNlDlDhWQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIF7qy6V8KqxM+07alaqGLBWspBhmMMa7iBCwR8ZCe/EPZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTaiZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmIxMzVmNmQ0LTY3YzgtNGU0NC05YWY4LTQzMDE3NWMwNDNlYy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmMzYThkNGZhLTI4NDEtNDQ4NC1iN2Y3LTUzODRiNjMyMjZhNXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDWqcnj2umyTA2hqn6+mSPLJfLdtepg0c2/8GEBo9xQC6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggcJyrSxOvsWaJoq+W2OfoCu5EHaDAyq11kz29CHZYbwmiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg92duKw7F4GKpQdVYLABFUzukTBn/AfRQOlRULl18sBt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQHocwfZYuZvDIP4sWyW4fpOeKSVsmmzsHJvvqITUXfMueMctGoDdGiQmd9gYYYfNgaXCeWkzLgy+mURFE3SyI9E=</c2pa:manifest></metadata></svg>

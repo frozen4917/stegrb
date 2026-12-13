@@ -14,7 +14,7 @@ Gem::Specification.new do |spec|
   spec.homepage = 'https://github.com/frozen4917/stegrb'
   spec.required_ruby_version = '>= 4.0.0'
   spec.license = 'MIT'
-  spec.metadata['homepage_uri'] = spec.homepage
+  # spec.metadata['homepage_uri'] = spec.homepage
   spec.metadata['source_code_uri'] = 'https://github.com/frozen4917/stegrb'
   spec.metadata['rubygems_mfa_required'] = 'true'
 

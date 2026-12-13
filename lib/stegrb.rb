@@ -12,5 +12,4 @@ require 'chunky_png'
 
 module Stegrb
   class Error < StandardError; end
-  # Your code goes here...
 end
